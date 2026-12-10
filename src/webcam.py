@@ -32,6 +32,9 @@ def main():
     mean, std = np.array(MEAN, np.float32), np.array(STD, np.float32)
 
     cap = cv2.VideoCapture(args.camera)
+    if not cap.isOpened() or not cap.read()[0]:
+        sys.exit("No se pudo abrir la cámara. En macOS: Ajustes del Sistema > Privacidad y seguridad > "
+                 "Cámara, activa tu terminal (Terminal, VS Code, Warp...), ciérrala por completo (Cmd+Q) y vuelve a abrirla.")
     bg_img = cv2.imread(args.background) if args.background else None
     use_blur = bg_img is None
     prev, t_prev = None, time.perf_counter()
