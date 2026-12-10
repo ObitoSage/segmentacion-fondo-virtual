@@ -42,6 +42,7 @@ def main():
     cap = cv2.VideoCapture(args.camera)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.width)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
+    cap.set(cv2.CAP_PROP_FPS, 30)
     if not cap.isOpened() or not cap.read()[0]:
         sys.exit("No se pudo abrir la cámara. En macOS: Ajustes del Sistema > Privacidad y seguridad > "
                  "Cámara, activa tu terminal (Terminal, VS Code, Warp...), ciérrala por completo (Cmd+Q) y vuelve a abrirla.")
@@ -50,9 +51,18 @@ def main():
     bg_resized = None
     prev = None
     fps, t_prev, infer_ms = 0.0, time.perf_counter(), 0.0
+    times = {"captura": 0.0, "modelo": 0.0, "post": 0.0, "pantalla": 0.0}
+    n_frames = 0
+
+    def tick(name: str, t_start: float) -> float:
+        now_ = time.perf_counter()
+        times[name] = 0.9 * times[name] + 0.1 * (now_ - t_start) * 1000
+        return now_
 
     while True:
+        t = time.perf_counter()
         ok, frame = cap.read()
+        t = tick("captura", t)
         if not ok:
             break
         h, w = frame.shape[:2]
@@ -66,6 +76,7 @@ def main():
         with torch.no_grad():
             mask = model(torch.from_numpy(np.ascontiguousarray(x)).to(dev)).sigmoid()[0, 0].cpu().numpy()
         infer_ms = 0.9 * infer_ms + 0.1 * (time.perf_counter() - t0) * 1000
+        t = tick("modelo", t)
 
         # 3. Suavizado temporal y del borde a baja resolución (barato), luego escalar
         prev = mask if prev is None else args.smooth * mask + (1 - args.smooth) * prev
@@ -84,6 +95,7 @@ def main():
         # 5. Composición alfa optimizada de OpenCV
         out = cv2.blendLinear(frame, bg, alpha, 1.0 - alpha)
 
+        t = tick("post", t)
         now = time.perf_counter()
         fps = 0.9 * fps + 0.1 / max(now - t_prev, 1e-6)
         t_prev = now
@@ -91,6 +103,10 @@ def main():
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
         cv2.imshow("Fondo virtual", out)
         key = cv2.waitKey(1) & 0xFF
+        tick("pantalla", t)
+        n_frames += 1
+        if n_frames % 30 == 0:
+            print("ms por etapa: " + ", ".join(f"{k} {v:.1f}" for k, v in times.items()) + f"  -> {fps:.0f} FPS")
         if key == ord("q"):
             break
         if key == ord("b"):
