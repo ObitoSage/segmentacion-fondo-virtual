@@ -24,13 +24,16 @@ def main():
     ap.add_argument("--background", default=None)
     ap.add_argument("--size", type=int, default=256, help="resolución de entrada del modelo (menor = más rápido)")
     ap.add_argument("--camera", type=int, default=0)
+    ap.add_argument("--device", default="auto", choices=["auto", "cpu", "mps", "cuda"])
     ap.add_argument("--width", type=int, default=1280)
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--smooth", type=float, default=0.75,
                     help="peso del fotograma actual en el suavizado temporal (1 = sin suavizado, menos retraso)")
     args = ap.parse_args()
 
-    dev = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
+    dev = args.device
+    if dev == "auto":
+        dev = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     model = build_model(args.model, args.weights).to(dev).eval()
     mean = np.array(MEAN, np.float32) * 255
     inv_std = 1.0 / (np.array(STD, np.float32) * 255)

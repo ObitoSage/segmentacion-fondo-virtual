@@ -36,6 +36,7 @@ src/datasets.py   Dataset y aumentos
 src/models.py     U-Net (MobileNetV2) y DeepLabV3
 src/train.py      entrenamiento (BCE + Dice)
 src/evaluate.py   IoU, Dice y FPS
+src/bench.py      velocidad del modelo por dispositivo y resolución
 src/webcam.py     demo en tiempo real
 notebooks/        entrenamiento en Colab
 ```
