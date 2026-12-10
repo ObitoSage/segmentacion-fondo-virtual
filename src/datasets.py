@@ -1,4 +1,6 @@
 """Dataset de imágenes + máscaras binarias con aumentos (Albumentations)."""
+from __future__ import annotations
+
 from pathlib import Path
 
 import albumentations as A
