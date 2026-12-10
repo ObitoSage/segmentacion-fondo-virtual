@@ -1,0 +1,19 @@
+# Datos y pesos (van en Google Drive o GitHub Releases, no en git)
+data/*
+!data/README.md
+weights/*
+!weights/.gitkeep
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Sistema
+.DS_Store
