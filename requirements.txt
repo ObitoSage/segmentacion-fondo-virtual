@@ -1,6 +1,6 @@
 torch>=2.2  # Python 3.10 a 3.12 recomendado
 torchvision>=0.17
-segmentation-models-pytorch>=0.3.3
+segmentation-models-pytorch>=0.4
 albumentations>=1.4
 opencv-contrib-python>=4.9
 numpy
