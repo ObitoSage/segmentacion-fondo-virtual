@@ -6,4 +6,7 @@ opencv-contrib-python>=4.9
 numpy
 tqdm
 onnx
+kagglehub
+pandas
+matplotlib
 onnxruntime

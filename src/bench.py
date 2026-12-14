@@ -28,7 +28,7 @@ def bench(model, dev: str, size: int, n: int = 30) -> float:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="deeplab", choices=["unet", "deeplab", "deeplab_ft"])
+    ap.add_argument("--model", default="deeplab", choices=["unet", "deeplab", "deeplab_ft", "segformer"])
     ap.add_argument("--weights", default=None)
     ap.add_argument("--sizes", default="160,192,256")
     args = ap.parse_args()

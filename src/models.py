@@ -15,6 +15,19 @@ def build_unet(encoder: str = "mobilenet_v2", pretrained: bool = True) -> nn.Mod
     )
 
 
+def build_segformer(encoder: str = "mit_b0", pretrained: bool = True) -> nn.Module:
+    """SegFormer-B0: encoder Transformer jerárquico (Mix Transformer) + decoder MLP ligero.
+
+    Arquitectura de comparación: atención en lugar de convoluciones, con solo ~3.7 M de parámetros.
+    """
+    import segmentation_models_pytorch as smp
+    return smp.Segformer(
+        encoder_name=encoder,
+        encoder_weights="imagenet" if pretrained else None,
+        classes=1,
+    )
+
+
 class DeepLabPerson(nn.Module):
     """DeepLabV3-MobileNetV3 de torchvision preentrenado (COCO con clases VOC).
 
@@ -45,9 +58,15 @@ class DeepLabPerson(nn.Module):
         return p_person - p_rest
 
 
-def build_model(name: str, weights: str | None = None) -> nn.Module:
+MODEL_NAMES = ["unet", "deeplab", "deeplab_ft", "segformer"]
+TRAINABLE = ["unet", "deeplab_ft", "segformer"]
+
+
+def build_model(name: str, weights: str | None = None, pretrained: bool = True) -> nn.Module:
     if name == "unet":
-        model = build_unet(pretrained=weights is None)
+        model = build_unet(pretrained=pretrained and weights is None)
+    elif name == "segformer":
+        model = build_segformer(pretrained=pretrained and weights is None)
     elif name == "deeplab":
         model = DeepLabPerson(finetune_binary=False)
     elif name == "deeplab_ft":

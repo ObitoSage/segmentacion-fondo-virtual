@@ -72,7 +72,7 @@ class MaskWorker(threading.Thread):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="deeplab", choices=["unet", "deeplab", "deeplab_ft"])
+    ap.add_argument("--model", default="deeplab", choices=["unet", "deeplab", "deeplab_ft", "segformer"])
     ap.add_argument("--weights", default=None)
     ap.add_argument("--background", default=None)
     ap.add_argument("--size", type=int, default=256, help="resolución de entrada del modelo (menor = más rápido)")

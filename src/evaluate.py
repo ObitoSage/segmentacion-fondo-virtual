@@ -16,7 +16,7 @@ from models import build_model  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
-    ap.add_argument("--model", default="unet", choices=["unet", "deeplab", "deeplab_ft"])
+    ap.add_argument("--model", default="unet", choices=["unet", "deeplab", "deeplab_ft", "segformer"])
     ap.add_argument("--weights", default=None)
     ap.add_argument("--size", type=int, default=256)
     args = ap.parse_args()

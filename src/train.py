@@ -19,13 +19,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--model", default="unet", choices=["unet", "deeplab_ft"])
+    ap.add_argument("--model", default="unet", choices=["unet", "deeplab_ft", "segformer"])
     ap.add_argument("--size", type=int, default=256)
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--backgrounds", default=None, help="carpeta de fondos para el aumento de cambio de fondo")
     ap.add_argument("--resume", default=None)
+    ap.add_argument("--no-pretrained", action="store_true", help="no descargar pesos de ImageNet (solo pruebas)")
     args = ap.parse_args()
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -37,7 +38,7 @@ def main():
     tl = DataLoader(tr, args.batch, shuffle=True, num_workers=2, pin_memory=True, drop_last=True)
     vl = DataLoader(va, args.batch, num_workers=2)
 
-    model = build_model(args.model).to(dev)
+    model = build_model(args.model, pretrained=not args.no_pretrained).to(dev)
     if args.resume:
         model.load_state_dict(torch.load(args.resume, map_location=dev))
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
@@ -46,6 +47,9 @@ def main():
     scaler = torch.amp.GradScaler(enabled=dev == "cuda")
 
     best = 0.0
+    hist = out / f"history_{args.model}.csv"
+    if not args.resume or not hist.exists():
+        hist.write_text("epoch,train_loss,val_iou,val_dice\n")
     for ep in range(1, args.epochs + 1):
         model.train()
         for x, y in tqdm(tl, desc=f"época {ep}"):
@@ -67,10 +71,12 @@ def main():
                 dices.append(d)
         iou, dice = sum(ious) / len(ious), sum(dices) / len(dices)
         print(f"época {ep}: loss={loss.item():.4f} IoU={iou:.4f} Dice={dice:.4f}")
-        torch.save(model.state_dict(), out / "last.pt")  # se guarda cada época por si Colab corta
+        with hist.open("a") as f:
+            f.write(f"{ep},{loss.item():.5f},{iou:.5f},{dice:.5f}\n")
+        torch.save(model.state_dict(), out / f"{args.model}_last.pt")  # cada época, por si Colab corta
         if iou > best:
             best = iou
-            torch.save(model.state_dict(), out / "best.pt")
+            torch.save(model.state_dict(), out / f"{args.model}_best.pt")
             print(f"  nuevo mejor IoU: {best:.4f}")
 
 
