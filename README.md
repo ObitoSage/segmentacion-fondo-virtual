@@ -10,6 +10,20 @@ Arquitectura recomendada: U-Net / DeepLabV3, comparada contra SegFormer-B0.
 | `unet` | U-Net con encoder MobileNetV2 (ImageNet) | AISegment |
 | `segformer` | SegFormer-B0: Transformer jerárquico + decoder MLP | AISegment |
 
+## Resultados
+
+En el conjunto de prueba (1 200 imágenes, GPU T4, 256x256), **U-Net + MobileNetV2** fue el mejor modelo:
+
+| Modelo | IoU | Dice | IoU de borde | Parámetros (M) | ms | FPS |
+|---|---|---|---|---|---|---|
+| **U-Net + MobileNetV2** | **0.9804** | **0.9901** | **0.7875** | 6.6 | **6.9** | **145** |
+| SegFormer-B0 | 0.9791 | 0.9894 | 0.7709 | 3.7 | 11.0 | 91 |
+| DeepLabV3 ajustado | 0.9761 | 0.9879 | 0.7407 | 11.0 | 8.6 | 117 |
+| DeepLabV3 preentrenado | 0.9242 | 0.9606 | 0.5292 | 11.0 | 8.7 | 115 |
+
+![Curvas](resultados/curvas.png)
+![Ejemplo](resultados/ejemplo_1.jpg)
+
 ## Flujo de trabajo
 
 - **Local:** se escribe el código en `src/` y se corre la demo de webcam.
